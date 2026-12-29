@@ -1,0 +1,430 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scale=.94]{tgheros}
+\usepackage{amsmath,amssymb,microtype,booktabs,xcolor,tikz}
+\usepackage[letterpaper,top=1in,bottom=1in,left=1.08in,right=1.08in,headheight=24pt]{geometry}
+\usepackage{fancyhdr,hyperref}
+\definecolor{marine}{HTML}{055E68}
+\definecolor{ink}{HTML}{162B40}
+\definecolor{graytext}{HTML}{526575}
+\definecolor{warm}{HTML}{A04226}
+\definecolor{rulegray}{HTML}{B4CCCE}
+\definecolor{panel}{HTML}{EDF6F6}
+\hypersetup{pdftitle={A statistical query lower bound for short-code reconstruction},pdfauthor={Draconitic Labs},colorlinks=true,urlcolor=marine,linkcolor=marine}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{graytext}UNSUPERVISED LEARNING}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}RECONSTRUCTION ON THE CUBE}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}Draconitic Labs\enspace /\enspace 29 December 2026}
+\fancyfoot[R]{\sffamily\small\color{graytext}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\newcommand{\heading}[2]{\noindent{\sffamily\bfseries\color{marine}\large #1\hspace{.65em}}{\sffamily\bfseries\Large #2}\par\medskip}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{marine}#1}\par\nobreak}
+\newcommand{\E}{\mathbb E}
+\newcommand{\al}{\alpha}
+\newcommand{\be}{\beta}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\sgn}{\{\pm1\}}
+\newcommand{\un}{\mathsf U}
+\newcommand{\gain}{\mathcal G}
+\newcommand{\code}{\mathcal C}
+\newcommand{\CC}{\mathcal B}
+\newcommand{\sq}{\mathsf{SQ}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\Large A statistical query lower bound for\\[2pt]
+short-code reconstruction}\par
+\medskip
+
+Suppose a distribution on the unit sphere admits a good approximation by
+$k$ centres. Can a learner find an equally good approximation, up to a small
+additive error, if it may spend considerably more than $\log_2 k$ bits per
+point? Hazan and Livni [1] ask this for arbitrary data distributions, with
+$k$ larger than the dimension.
+
+\textbf{Theorem 1.} Fix an integer $q\ge 0$. For every odd $m\ge 8q+7$ put
+\[
+ d=2^{16m^2},\qquad k=d+1,\qquad \ep=1/d,\qquad \be=2^{2m}.
+\]
+Consider a randomized learner using at most $d^q$ statistical queries
+of tolerance $d^{-q}$. Allow an output codebook of $M$ arbitrary real
+vectors with $\log(M+1)\le\be/32$, and grant the origin as one extra
+word. There is a distribution on $\sgn^d/\sqrt d$ and a legal oracle for
+which the probability of squared error at most $\mathrm{OPT}_k+\ep$ is
+at most $2/d$. The oracle is fixed before the learner chooses its coins.
+
+Here $\log$ is natural. The learner can use a learned decoder and unlimited
+computation. Appendix A treats a fixed decoder. The output budget in bits grows as
+$2^{\sqrt{\log_2 d}/2}$ up to constants. Thus the theorem rules out
+every fixed polynomial in $\log k$ and $\log(1/\ep)$ as a sufficient
+bit budget for efficient statistical-query learning.
+
+\topic{How the separation works}
+A hidden sign vector determines a small set of useful centres. A correction
+to a biased product law removes its first $m$ Fourier levels while leaving
+enough of the original law for those centres to be useful. Uniform data,
+in contrast, give little gain to any fixed short code. Each query sees
+almost the same expectation as under the uniform law for most choices of
+the hidden vector.
+
+\smallskip
+\colorbox{panel}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small
+\textbf{Scope.} Lean checks the finite statistical-query bound, including
+the constants, for finite uniform random seeds. Section 6 gives a separate
+low-degree testing bound on raw samples. The general question for efficient
+learners with independent samples remains open in this work.}}
+\newpage
+\heading{1}{The cost of reconstructing uniform signs}
+
+Work with $x\in\sgn^d$ before division by $\sqrt d$. Scale the decoder's
+words back to the same units. For a vector $c$ write
+\[
+ g_c(x)=2\langle c,x\rangle-\norm{c}^2=d-\norm{x-c}^2,\qquad
+ \gain_{\code}(x)=\max_{c\in\code\cup\{0\}}g_c(x).
+\]
+An encoder using the nearest word achieves expected squared error
+$1-\E\gain_{\code}/d$ on normalized data. No encoder with this table can
+do better. The added zero gives $0\le \gain_{\code}\le d$ even for unbounded
+decoder words. An arbitrary $h$-bit deterministic reconstruction map has
+at most $2^h$ possible words once its training phase is complete.
+
+Let $\un$ denote the uniform law on signs, in whichever dimension is
+indicated. The moment generating function of a uniform sign is $\cosh$.
+Using $\cosh t\le \exp(t^2/2)$, which also follows by comparing power
+series termwise, we get
+\[
+ \E_{\un} \exp(g_c(x)/2)
+ =\prod_{i=1}^d e^{-c_i^2/2}\cosh(c_i)\le 1.
+\]
+Exponentiating the maximum and bounding it by the sum over the enlarged
+table, then using Jensen's inequality, gives
+\[
+ \exp(\E_{\un}\gain_{\code}/2)
+ \le \E_{\un}\exp(\gain_{\code}/2)
+ \le |\code|+1 .
+\]
+In particular every fixed output in Theorem 1 satisfies
+\[
+                  \E_{\un}\gain_{\code} \le \be/16 .               \tag{1}
+\]
+
+\topic{What an oracle supplies}
+A query is any function $h:\sgn^d\to[-1,1]$. A reply for a law $P$ and
+tolerance $\tau$ may be any real number within $\tau$ of $\E_P h$.
+An adaptive learner may choose $h$ from its past replies. We prove a
+bound for the stronger learner that always requests the finest allowed
+tolerance. A legal answer at this tolerance also serves any coarser request.
+
+The proof will construct laws $P_u$ with a small table of gain at least
+$\be/4$. Meeting the target error will therefore imply expected gain at
+least $\be/4-1$. Equation (1) leaves a gap of at least $\be/8$ for
+$\be\ge16$.
+\newpage
+\heading{2}{Removing the low Fourier levels}
+
+Partition the $d$ coordinates into $r$ equal blocks. Set
+\[
+ r=2^{4m^2},\qquad D=r^3,\qquad d=rD,\qquad
+ \al=2^{m-6m^2},\qquad D\al^2=\be .
+\]
+For one block $x\in\sgn^D$ consider the density with respect to uniform
+signs
+\[
+ P(x)=\prod_{i=1}^D(1+\al x_i),\qquad z=\al\sum_{i=1}^D x_i .
+\]
+Under $P$ the bits are independent with mean $\al$. The degree-$j$ term
+of this product is
+\[
+ T_j(x)=\al^j\sum_{|S|=j}\chi_S(x),\qquad \chi_S(x)=\prod_{i\in S}x_i .
+\]
+Use $T_0=1$, $T_1=z$. In $zT_j$ a coordinate is either added to a set of
+size $j$ or removed from it. Each resulting larger set occurs $j+1$ times
+and each smaller set $D-j+1$ times. Thus
+\[
+ (j+1)T_{j+1}=zT_j-(D-j+1)\al^2T_{j-1}\qquad(1\le j<D).            \tag{2}
+\]
+Write $S_m=\sum_{j=0}^m T_j$ and use the new block density
+\[
+                    F(x)=1+\frac{P(x)-S_m(x)}{r}.                  \tag{3}
+\]
+Its mean is one by orthogonality. Every nonempty Fourier coefficient is
+zero up to degree $m$, and is $\al^{|S|}/r$ at greater degrees. For the
+construction to work we need more than nonnegativity.
+
+\topic{Lemma 1}
+The density $F$ dominates $P/(2r)$ pointwise.
+
+\textbf{Proof, central range.} It suffices to show $S_m\le r+P/2$. If
+$|z|\le 6\be$, equation (2) gives $|T_j|\le(7\be)^j$ for $j\le m$ by
+induction. Indeed the coefficient of $T_{j-1}$ before division is at
+most $\be$. Consequently
+\[
+ |S_m|\le(m+1)(7\be)^m\le2^{m+(3+2m)m}\le2^{4m^2}=r .
+\]
+Here $m+1\le2^m$ and $m\ge7$. The two tails require different arguments.
+\newpage
+\heading{3}{Control in the tails}
+
+Suppose $z\ge6\be$. Up to term $m$ we have
+\[
+ T_{j+1}\ge 2 T_j\ge0,\qquad (j+1)T_{j+1}\le zT_j .
+\]
+For $j=0$ these inequalities follow from $T_0=1$ and $T_1=z$.
+For $1\le j<m$, the previous inequality gives $0\le T_{j-1}\le T_j$.
+The lower estimate follows from
+\[
+ (j+1)T_{j+1}\ge(z-\be)T_j\ge 2(j+1)T_j
+\]
+because $m+1\le\be$. The upper estimate follows by dropping the
+nonnegative subtracted term in (2).
+
+\topic{The positive tail}
+The upper estimate gives $T_j\le z^j/j!$. Hence
+\[
+ S_m\le 2^m\sum_{j=0}^m (z/2)^j/j!\le2^m e^{z/2}.
+\]
+For $v\ge-1/2$ the inequality $e^{v-2v^2}\le1+v$ follows by multiplying
+$e^{-v+2v^2}\ge1-v+2v^2$ by $1+v$. The product on the right is
+$1+v^2(1+2v)\ge1$. Apply this to $v=\al x_i$ to obtain
+\[
+ P(x)\ge e^{z-2\be}\ge2^{m+1} e^{z/2}\ge 2S_m.
+\]
+The middle step uses $z/2-2\be\ge\be\ge(m+1)\log 2$.
+
+\topic{The negative tail}
+If $z\le-6\be$, flip all signs of $x$. This replaces $z$ by $-z$ and
+multiplies $T_j$ by $(-1)^j$. Thus for the original $x$ the terms
+alternate in sign, starting positive, with each magnitude at least
+double the preceding one. Because $m$ is odd, every adjacent pair
+$T_{2i}+T_{2i+1}$ is nonpositive and all terms pair off.
+This gives $S_m\le0$, proving the last case of Lemma 1. \hfill$\square$
+
+\topic{Why the correction helps}
+Fourier cancellation holds exactly despite keeping an explicit biased
+component. The component has small weight in one block. Many independent
+blocks allow a short decoder to exploit it with constant probability.
+\newpage
+\heading{4}{A small table that uses the hidden signs}
+
+Let $u=(u_1,\ldots,u_r)\in\sgn^d$ with each $u_j\in\sgn^D$. Write
+$u_j x_j$ for coordinatewise multiplication of two blocks. Give $P_u$
+the density
+\[
+ H(ux)=\prod_{j=1}^r F(u_j x_j)
+\]
+relative to $\un$. Independent sign flips preserve uniform measure, so
+this is a probability law. Define a table $W_u$ with one vector per
+block. Vector $c^{(j)}$ is $\al u_j$ on block $j$ and zero elsewhere.
+Include zero as usual. This gives $r+1\le k$ words.
+
+\topic{Lemma 2}
+Under $P_u$ the expected gain of $W_u$ is at least $\be/4$.
+
+\textbf{Proof.} By Lemma 1, $F$ is a mixture with weight $p=1/(2r)$
+on $P$ and the remaining weight on $(F-pP)/(1-p)$. Independently
+draw the mixture choice in each block, then draw that block of $ux$
+from its chosen law. The probability that exactly one block chooses $P$
+is
+\[
+ rp(1-p)^{r-1}\ge \tfrac12(1-(r-1)p)\ge \tfrac14.
+\]
+When it is block $j$, its conditional mean in $x$ is $\al u_j$. Thus
+its corresponding word has conditional expected gain
+\[
+                  2D\al^2-D\al^2=\be.
+\]
+The best word has at least this much conditional expected gain. In all
+other cases the best gain is nonnegative since zero is available. This
+proves Lemma 2. \hfill$\square$
+
+\topic{How visible is a sign shift?}
+For any nonempty set $S$ of coordinates, $\widehat H(S)$ vanishes
+if any block meets $S$ in between one and $m$ coordinates. Otherwise
+\[
+        \widehat H(S)=\al^{|S|}r^{-b(S)}
+        \le\al^{m+1}/r=:\delta ,
+\]
+where $b(S)$ counts the blocks touched. In particular, every projection
+to at most $m$ coordinates is uniform. We next bound the information in
+an arbitrary bounded query, even one touching every coordinate.
+\newpage
+\heading{5}{Following an adaptive learner}
+
+For a fixed test $h$ write $\Delta_u(h)=\E_{P_u} h-\E_{\un} h$. A shift
+of $H$ multiplies coefficient $S$ by $\chi_S(u)$. Orthogonality in a
+uniform $u$, followed by Parseval for $h$, gives
+\[
+ \E_u\Delta_u(h)^2
+ =\sum_{S\ne\emptyset}\widehat H(S)^2\widehat h(S)^2
+ \le\delta^2\E_{\un}h^2\le\delta^2.                               \tag{4}
+\]
+Give the learner the oracle $O_u$ that replies $\E_{\un} h$ whenever
+$|\Delta_u(h)|\le\tau$ and replies $\E_{P_u}h$ otherwise. This defines a
+legal answer for every test, independently of any transcript.
+
+\topic{Lemma 3}
+With $N$ queries at tolerance $\tau>0$, the mean success probability
+over uniform $u$ is at most
+\[
+ \frac{N\delta^2}{\tau^2}
+       +\frac{\delta^2}{(\be/(8d))^2}.                            \tag{5}
+\]
+
+\textbf{Proof.} Fix the learner's random seed. Run the learner with
+all replies given by uniform expectations. This gives a fixed path of
+at most $N$ tests and a fixed output table $\code$. A first deviation
+from the path on $O_u$ must occur at one of those tests. By (4) and a
+union bound its probability over $u$ is at most the first term of (5).
+
+If no deviation occurs and the output succeeds, Lemma 2 and (1) give
+$\Delta_u(\gain_{\code}/d)\ge\be/(8d)$. This is a test in $[0,1]$
+fixed before choosing $u$. Apply (4) once more to bound this event
+by the second term. Average over seeds to prove (5). \hfill$\square$
+
+\topic{Completing Theorem 1}
+We have $\al^4\le d^{-1}$, so $\delta^2\le d^{-(m+1)/2}\le
+d^{-4q-4}$. Taking $N\le d^q$ and $\tau=d^{-q}$ in (5) gives at most
+$d^{-q-4}+d^{-4q-2}\le 2/d$, using $\be\ge 8$. Some $u$ has at most
+this success probability over the learner's seed. The corresponding
+$O_u$ serves all seeds. \hfill$\square$
+
+Since $\log_2\be=2m$ while $\log_2 d=16m^2$, any fixed polynomial
+in $\log k$ and $\log(1/\ep)$ bits fits the table allowance eventually.
+\newpage
+\heading{6}{Low-degree tests on independent samples}
+
+We can also ask how well a polynomial of the raw data can detect the
+hidden signs. In the alternative, draw a single uniform $u$, then draw
+$n$ observations independently from $P_u$. Compare this mixture $A_n$
+with $U_n=\un^{\otimes n}$. Put $t=m+1$.
+
+\textbf{Theorem 2.} Let $n\le d^{t/16}$ and $L\le d^{1/32}$. For any
+real polynomial $f$ of total degree at most $L$ in the $nd$ input signs,
+\[
+ \abs{\E_{A_n}f-\E_{U_n}f}
+ \le\left(\sum_{\ell=2t}^{L} d^{-\ell/16}\right)^{1/2}
+     \left(\E_{U_n} f^2\right)^{1/2}.                            \tag{6}
+\]
+
+\textbf{Proof.} On signs we can reduce all powers to zero or one. Use
+the orthonormal character basis indexed by subsets $S_1,\ldots,S_n$,
+one for each observation. The coefficient in the likelihood ratio is
+\[
+  \left(\prod_{i=1}^n \widehat H(S_i)\right)
+       \E_u\prod_{i=1}^n\chi_{S_i}(u).
+\]
+It vanishes unless every coordinate occurs an even number of times and
+every nonempty row contains at least $t$ coordinates. Thus positive
+degree $\ell$ starts at $2t$. Each coefficient has magnitude at most
+$\al^\ell$.
+
+For a support of size $\ell$, order its observation-coordinate pairs
+lexicographically. Partition these $\ell$ positions by equality of
+observations, and again by equality of coordinates. Each partition has
+at most $\ell^\ell$ descriptions by specifying the least member of each
+position's part. There are at most $\ell/t$ observation parts and
+$\ell/2$ coordinate parts. Labelling them gives an upper bound of
+$\ell^{2\ell}n^{\ell/t}d^{\ell/2}$ supports.
+
+Hence the sum of squared coefficients at degree $\ell\le L$ is at most
+\[
+ \left(\ell^2 n^{1/t} d^{1/2}\al^2\right)^\ell
+ \le\left(d^{1/16+1/16+1/2-3/4+1/(8m)}\right)^\ell
+ \le d^{-\ell/16}.
+\]
+The constant coefficient cancels. Apply Cauchy--Schwarz on the remaining
+levels to obtain (6). \hfill$\square$
+\newpage
+\heading{7}{A consequence for sample-based learners}
+
+Suppose $m\ge31$ and use the same $n,L$ as in Theorem 2. Train on
+$n-1$ points and use the last point for evaluation. Assume the normalized
+gain $f=\gain_{\code}(x_n)/d$ of the resulting table is a polynomial
+of degree at most $L$ in all $n$ observations for each random seed.
+Then the learner cannot succeed on every $P_u$ with probability $2/3$.
+
+Indeed, on $U_n$ the last point is independent of the table, giving
+$\E f\le\be/(16d)$ by (1). On $A_n$, condition on the hidden vector,
+training points and seed. Success requires expected gain at least
+$\be/4-1$ in sign units, and even on failure $f\ge0$. The asserted success
+probability would imply
+\[
+ \E_{A_n} f-\E_{U_n} f
+ \ge\frac{1}{d}\left(\frac23(\be/4-1)-\be/16\right)
+ \ge\frac1d
+\]
+after averaging over seeds. Yet $0\le f\le1$, so (6) bounds this difference
+by $2d^{-t/16}<1/d$. The degree assumption concerns the whole evaluated
+gain. Even a simple nearest-centre comparison need not satisfy it.
+
+\topic{Scope and verification}
+The Lean development covers the finite version of Theorem 1 in gain
+units, comparing the learned table to the explicit witness. The oracle
+may answer any bounded test. The comparison with the population optimum,
+conversion to bits, and Sections 6 and 7 are arguments in this note.
+Neither bound rules out efficient unrestricted sample algorithms.
+
+Moment matching for statistical queries has precedents in robust
+estimation [2]. See [3] for relations between the two restricted models
+and [4] for limits of inference from low-degree bounds. Here both bounds
+follow directly from the same cube density.
+
+\topic{References}
+{\small\raggedright
+[1] E.\ Hazan and R.\ Livni.
+\href{https://proceedings.mlr.press/v75/hazan18a.html}{Open problem: Improper learning of mixtures of Gaussians}. COLT, 2018.\par
+[2] I.\ Diakonikolas, D.\ Kane and A.\ Stewart.
+\href{https://arxiv.org/abs/1611.03473}{Statistical query lower bounds for robust estimation of high-dimensional Gaussians and Gaussian mixtures}. 2017.\par
+[3] M.\ Brennan, G.\ Bresler, S.\ Hopkins, J.\ Li and T.\ Schramm.
+\href{https://proceedings.mlr.press/v134/brennan21a.html}{Statistical query algorithms and low degree tests are almost equivalent}. COLT, 2021.\par
+[4] J.\ Holmgren and A.\ Wein.
+\href{https://arxiv.org/abs/2004.08454}{Counterexamples to the low-degree conjecture}. 2020.\par}
+\newpage
+\heading{A}{What if the decoder is fixed?}
+
+The abstract setup of [1] mentions a fixed reconstruction function. The
+PCA example uses a basis determined by the data. For comparison, suppose
+a fixed decoder can receive $b$ bits about the data, once after training,
+plus $h$ bits per point. It may use shared randomness independent of the
+data. Even with unlimited computation and exact knowledge of the law,
+a short total message can fail.
+
+\textbf{Proposition.} For any such decoder and any $d,k\ge1$ there
+is a law on the normalized cube with $\mathrm{OPT}_k=0$ for which the
+probability of expected squared error at most $\ep$ is bounded above by
+\[
+               2^{b+kh} \exp\left(-kd(1-\ep)/2\right).             \tag{7}
+\]
+
+\textbf{Proof.} Draw a tuple $x_1,\ldots,x_k$ of independent uniform
+sign vectors. The test law is uniform on the $k$ entries after scaling,
+counting repetitions. The tuple itself gives an exact comparator.
+
+Fix the random seed. Each choice of a training message and $k$ labels
+gives a fixed tuple of reconstructions $c_1,\ldots,c_k$ in sign units.
+By the single-word estimate in Section 1 and independence,
+\[
+ \E\exp\left(\tfrac12\sum_{i=1}^k g_{c_i}(x_i)\right)\le1 .
+\]
+To attain the target one needs total gain at least $kd(1-\ep)$.
+Markov's inequality and a union bound over messages and label tuples
+give (7) on average over the data tuple, even granting the encoder the
+best message and labels for that tuple. Average over the shared seed
+and choose a tuple with success at most the average. \hfill$\square$
+
+In particular, success probability $2/3$ for every law requires
+\[
+      b+kh\ \ge\ \frac{kd(1-\ep)}{2\log 2}-\log_2(3/2).
+\]
+With $k=d+1$, $\ep=1/2$ and $h$ polylogarithmic in $d$, at least
+order $d^2$ bits of training information must reach the decoder. A fixed
+decoder with $b=0$ therefore fails against arbitrary $k$ centres. A learned decoder with uncharged parameters is outside
+this counting argument. Lean checks (7) for finite uniform seeds.
+\end{document}
